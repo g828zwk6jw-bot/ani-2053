@@ -1,5 +1,6 @@
 
 #include <iostream>
+#include <vector>
 #include <string>
 using namespace std;
 
@@ -7,64 +8,98 @@ int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    string first, second;
-    cin >> first >> second;
+    string texture;
+    int W, H;
 
-    bool corrected = (second == "AVEC_CORRECTION");
+    cin >> texture >> W >> H;
 
-    int n;
-    cin >> n;
+    vector<vector<int>> original(H, vector<int>(W));
 
-    int echecs = 0;
-    int aveugles = 0;
-
-    for (int i = 0; i < n; i++) {
-        string nom;
-        int x, y, w, h, fx, fy;
-
-        cin >> nom >> x >> y >> w >> h >> fx >> fy;
-
-        int u0 = x;
-        int v0 = y;
-        int u1 = x + w;
-        int v1 = y + h;
-
-        if (corrected) {
-            if (fx) {
-                u0 = x + w;
-                u1 = x;
-            }
-
-            if (fy) {
-                v0 = y + h;
-                v1 = y;
-            }
+    for (int y = 0; y < H; y++) {
+        for (int x = 0; x < W; x++) {
+            cin >> original[y][x];
         }
-
-        string verdict;
-
-        if (fx == 0 && fy == 0) {
-            verdict = "AVEUGLE";
-            aveugles++;
-        }
-        else if (corrected) {
-            verdict = "OK";
-        }
-        else {
-            verdict = "ECHEC";
-            echecs++;
-        }
-
-        cout << nom << " "
-             << u0 << " " << v0 << " "
-             << u1 << " " << v1 << " "
-             << verdict << '\n';
     }
 
-    cout << "ECHECS " << echecs << '\n';
+    int k;
+    cin >> k;
+
+    int aveugles = 0;
+    int echecs = 0;
+
+    for (int t = 0; t < k; t++) {
+        string nom, flip;
+        cin >> nom >> flip;
+
+        vector<vector<int>> obtained(H, vector<int>(W));
+
+        for (int y = 0; y < H; y++) {
+            for (int x = 0; x < W; x++) {
+                cin >> obtained[y][x];
+            }
+        }
+
+        vector<vector<int>> expected(H, vector<int>(W));
+
+        for (int y = 0; y < H; y++) {
+            for (int x = 0; x < W; x++) {
+                int sx = x;
+                int sy = y;
+
+                if (flip == "X" || flip == "XY")
+                    sx = W - 1 - x;
+
+                if (flip == "Y" || flip == "XY")
+                    sy = H - 1 - y;
+
+                expected[y][x] = original[sy][sx];
+            }
+        }
+
+        bool found = false;
+        int px = 0, py = 0, attendu = 0;
+
+        for (int y = 0; y < H && !found; y++) {
+            for (int x = 0; x < W; x++) {
+                if (expected[y][x] != original[y][x]) {
+                    px = x;
+                    py = y;
+                    attendu = expected[y][x];
+                    found = true;
+                    break;
+                }
+            }
+        }
+
+        if (!found) {
+            cout << nom << " AVEUGLE\n";
+            aveugles++;
+            continue;
+        }
+
+        int differences = 0;
+
+        for (int y = 0; y < H; y++) {
+            for (int x = 0; x < W; x++) {
+                if (obtained[y][x] != expected[y][x])
+                    differences++;
+            }
+        }
+
+        cout << nom << " PIXEL "
+             << px << " " << py
+             << " ATTENDU " << attendu << " ";
+
+        if (differences == 0) {
+            cout << "OK\n";
+        } else {
+            cout << "ECHEC " << differences << "\n";
+            echecs++;
+        }
+    }
+
     cout << "AVEUGLES " << aveugles << '\n';
-    cout << "DEFAUT_PROUVE "
-         << (echecs > 0 ? "OUI" : "NON") << '\n';
+    cout << "ECHECS " << echecs << '\n';
 
     return 0;
 }
